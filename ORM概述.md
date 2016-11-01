@@ -16,7 +16,57 @@
 反射的作用？ 能够在实现运行时，动态调用对象的方法，以及动态设置、获取属性值等。
 
 反射的示例
+using System;
+using System.Reflection;
 
+namespace ORM_ControlDemo
+{
+    class MyStudent_Reflection
+    {
+        private string sName;
+        public string SName
+        {
+            get { return sName; }
+            set { sName = value; }
+        }
+        private int sAge;
+        public int SAge
+        {
+            get { return sAge; }
+            set { sAge = value; }
+        }
+    }
+
+    class Test_Attribute
+    {
+        [STAThread]  //若想指定一个工程为启动窗口时，只需定义一个main（），并赋予main（）这个属性 即可。
+        static void Main(string[] args)
+        {
+            MyStudent_Reflection stu = new MyStudent_Reflection();
+            stu.SName = "蔡珊珊";
+            stu.SAge = 22;
+            PropertyInfo[] pros = stu.GetType().GetProperties(); //获得所有属性
+            foreach (PropertyInfo pro in pros)
+            {
+                Console.WriteLine(pro.Name + "1:" + pro.GetValue(stu, null)); //显示所有属性值
+            }
+            //更改Age属性值
+            stu.GetType().GetProperty("SAge").SetValue(stu, 23, null);
+
+            foreach (PropertyInfo pro in pros)
+            {
+                Console.WriteLine(pro.Name + "2:" + pro.GetValue(stu, null)); //再次显示所有属性值
+            }
+        }
+    }
+}
+
+输出
+  sName1：蔡珊珊
+  sAge：22
+  sName2：蔡珊珊
+  sAge：23
+     
                             
 
 
