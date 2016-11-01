@@ -65,11 +65,11 @@ namespace ORM_ControlDemo
 
   sName1：蔡珊珊
 
-  sAge：22
+  sAge1：22
 
   sName2：蔡珊珊
 
-  sAge：23
+  sAge2：23
      
                             
 
