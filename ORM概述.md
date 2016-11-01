@@ -71,6 +71,26 @@ namespace ORM_ControlDemo
 
   sAge2：23
      
+
+关于特性：
+
+什么是Attribute？
+
+它是对运行时的对象或对象的属性、方法、委托等进行描述的类。
+
+Attribute的作用？
+
+用于在进行时，描述你的代码或影响你的程序的行为。
+
+注意：
+
+Attribute既然是类，那么它的定义跟定义类一样。
+
+唯一不同的是，它必须继承System.Attribute命名空间。
+
+特性的示例：
+
+
                             
 
 
