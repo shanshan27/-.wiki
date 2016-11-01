@@ -62,9 +62,13 @@ namespace ORM_ControlDemo
 }
 
 输出
+
   sName1：蔡珊珊
+
   sAge：22
+
   sName2：蔡珊珊
+
   sAge：23
      
                             
