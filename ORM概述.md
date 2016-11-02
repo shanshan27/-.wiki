@@ -176,6 +176,116 @@ public class MyStudent
 
 实体类的属性名：Age-》数据库字段名：SAge
                             
+接下来的工作就是：怎么根据这种方法动态的从对象中获取映射原则，然后动态构造Insert、update、Delete等SQL语句。这就是实现自己ORM的原理。
 
+这里的代码仅仅是举例，而要真正的实现一个ORM，我们需要考虑的还很多，比如：
 
+1.实体类具体对应哪张数据库表？
+
+2.数据库中的PK和FK（如果有的话）应该怎么表示？
+
+完整代码如下：
+
+using System;
+using System.Reflection;
+
+namespace ORM_ControlDemo
+{
+    public class MyStudent
+    {
+        private string _name;
+        //使用“特性”描述对应的数据库字段名、类型
+        [DataFieldAttribute("SName", "varchar")]
+        public string Name
+        {
+            get { return _name; }
+            set { _name = value; }
+        }
+        private int _age;
+        [DataFieldAttribute("SAge", "int")]
+        public int Age
+        {
+            get { return _age; }
+            set { _age = value; }
+        }
+    }
+    //描述数据库字段的 Attribute
+    public class DataFieldAttribute : Attribute
+    {
+        public DataFieldAttribute(string fieldName, string fieldType)
+        {
+            this._fieldName = fieldName;
+            this._fieldType = fieldType;
+        }
+        // 数据库字段名
+        private string _fieldName;
+        public string FieldName
+        {
+            get { return _fieldName; }
+            set { _fieldName = value; }
+        }
+        // 数据库字段类型
+        private string _fieldType;
+        public string FieldType
+        {
+            get { return _fieldType; }
+            set { _fieldType = value; }
+        }
+    }
+    class Test_Attribute
+    {
+        [STAThread]
+        static void Main(string[] args)
+        {
+            MyStudent stu1 = new MyStudent();
+            stu1.Name = "刘德华";
+            stu1.Age = 40;
+            // 获得所有属性
+            PropertyInfo[] pros = stu1.GetType().GetProperties();
+            // 显示所有属性值
+            foreach (PropertyInfo pro in pros)
+                Console.WriteLine(pro.Name + ":" + pro.GetValue(stu1, null));
+            //更改stu1对象的SAge值
+            stu1.GetType().GetProperty("Age").SetValue(stu1, 30, null);
+            // 显示所有属性值
+            foreach (PropertyInfo pro in pros)
+                Console.WriteLine(pro.Name + ":" + pro.GetValue(stu1, null));
+
+            //通过反射的方法来动态获取此映射规则
+            PropertyInfo[] infos = stu1.GetType().GetProperties();
+            object[] objs_fieldAttr = null;
+            foreach (PropertyInfo info in infos)
+            {
+                // GetCustomAttributes: 
+                // 返回实体中每个属性对应的“特性”信息（数据库字段名、类型）
+                objs_fieldAttr = info.GetCustomAttributes(
+                        typeof(DataFieldAttribute), false);
+                if (objs_fieldAttr != null)
+                {
+                    Console.Write("实体类的属性名：" + info.Name);
+                    Console.Write(" -> 数据库字段名：");
+                    Console.WriteLine(((DataFieldAttribute)objs_fieldAttr[0]).FieldName);
+                }
+            }
+        }
+    }
+}
+
+输出：
+
+Name：刘德华
+
+Age：40
+
+Name：刘德华
+
+Age：30
+
+实体类的属性名：Name-》数据库字段名：SName
+
+实体类的属性名：Age-》数据库字段名：SAage
+
+至此，结束。
+
+至此，算是对ORM的概念有点印象了。
 
