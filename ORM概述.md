@@ -172,7 +172,7 @@ public class MyStudent
 
 输出：
 
-![](C:\Users\Administrator\Desktop\11.png)
+实体类的属性名：Name-》数据库字段名：SName
                             
 
 
