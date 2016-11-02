@@ -173,6 +173,8 @@ public class MyStudent
 输出：
 
 实体类的属性名：Name-》数据库字段名：SName
+
+实体类的属性名：Age-》数据库字段名：SAge
                             
 
 
