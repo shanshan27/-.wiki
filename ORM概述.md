@@ -91,7 +91,84 @@ Attribute既然是类，那么它的定义跟定义类一样。
 
 特性的示例：
 
+using System;
 
+namespace ORM_ControlDemo
+{
+    class DataFieldAttribute:Attribute
+    {
+
+        public DataFieldAttribute(string fieldName,string fieldType)
+        {
+            this._fieldName = fieldName;
+            this._fieldAge = FieldAge;
+        }
+        private string _fieldName;
+        public string FieldName
+        {
+            get { return _fieldName; }
+            set { _fieldName = value; }
+        }
+        private string _fieldAge;
+        public string FieldAge
+        {
+            get { return _fieldAge; }
+            set { _fieldAge = value; }
+        }
+    }
+}
+
+通过自定义Attribute，使用特性与数据库字段一一对应，对student类的name和age属性都加上Attribute的描述，用来指定它们对应的数据库字段名和类型。
+
+代码更改如下：
+
+public class MyStudent
+{
+    private string _name;
+    //使用“特性”描述对应的数据库字段名、类型
+    [DataFieldAttribute("SName", "varchar")]
+    public string Name
+    {
+      get { return _name; }
+      set { _name = value; }
+    }
+    private int _age;
+    [DataFieldAttribute("SAge", "int")]
+    public int Age
+    {
+      get { return _age; }
+      set { _age = value; }
+    }
+}
+
+关于ORM映射规则的定义
+
+给实体类添加DataFieldAttribute的描述，其实就是增加了O/R的映射规则。
+
+下面我们就通过反射的方法实现：在运行时动态获取O/R Mapping的映射关系：
+
+    static void Main(string[] args)
+        {
+            MyStudent_Attribute stu1 = new MyStudent_Attribute();
+            stu1.Name = "刘德华";
+            stu1.Age = 40;
+            //通过反射的方法来动态获取此映射规则
+            PropertyInfo[] infos = stu1.GetType().GetProperties();
+            object[] objs_fieldAttr = null;
+            foreach (PropertyInfo info in infos)
+            {
+                // GetCustomAttributes: 
+                // 返回实体对象中每个属性对应的“特性”信息（数据库字段名、类型）
+                objs_fieldAttr = info.GetCustomAttributes(
+                           typeof(DataFieldAttribute), false);
+                if (objs_fieldAttr != null)
+                {
+                    Console.Write("实体类的属性名：" + info.Name);
+                    Console.Write(" -> 数据库字段名：");
+                    Console.WriteLine(((DataFieldAttribute)objs_fieldAttr[0]).FieldName);
+                }
+            }
+        }
                             
 
 
